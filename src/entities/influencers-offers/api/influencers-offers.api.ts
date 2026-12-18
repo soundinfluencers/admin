@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+import type { ApiRequestConfig } from "@/app/api/types.ts";
 import { $api } from "@/app/api/http.ts";
 import type {
   ICreateInfluencersOfferRequest,
@@ -13,9 +15,16 @@ import type {
 } from "@/entities/influencers-offers/model/influencers-offers.types.ts";
 import type { TOfferSocialMedia } from "@/features/influencers-offers/offers-filter-by-platform";
 
-export const getInfluencersOffersMatrixApi = async (params: IGetInfluencersOffersMatrixParams) => {
+const quietRequest: ApiRequestConfig = { silentError: true };
+
+export const getInfluencersOffersMatrixApi = async (
+  params: IGetInfluencersOffersMatrixParams,
+  signal?: AbortSignal,
+) => {
   const { data } = await $api.get<IInfluencersOffersMatrixResponse>("/admin/offers/matrix-view", {
-    params: params,
+    params,
+    signal,
+    ...quietRequest,
   });
 
   return data.data;
@@ -38,6 +47,8 @@ export const updateInfluencersOfferLinkApi = async ({
 }: IInfluencersOfferLinkRequest) => {
   const { data } = await $api.patch<IInfluencersOfferMutationResponse>(
     `/admin/offers/${offerId}/links/${influencerId}/${accountId}/${connected}`,
+    undefined,
+    quietRequest,
   );
 
   return data;
@@ -57,11 +68,22 @@ export const publishInfluencersOfferApi = async ({
 export const exportInfluencersOffersXlsxApi = async (
   socialMedia: TOfferSocialMedia,
 ) => {
-  const { data } = await $api.get<Blob>(`/admin/offers/${socialMedia}/xlsx`, {
-    responseType: "blob",
-  });
-
-  return data;
+  try {
+    const { data } = await $api.get<Blob>(`/admin/offers/${socialMedia}/xlsx`, {
+      responseType: "blob",
+      ...quietRequest,
+    });
+    return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.data instanceof Blob) {
+      try {
+        error.response.data = JSON.parse(await error.response.data.text());
+      } catch {
+        // Keep the HTTP status fallback for unreadable or non-JSON bodies.
+      }
+    }
+    throw error;
+  }
 };
 
 export const updateInfluencersOfferPriceApi = async ({
@@ -90,9 +112,13 @@ export const deleteInfluencersOfferApi = async ({
   return data;
 };
 
-export const getClientsOffersApi = async (params: IGetOffersClientsParams) => {
+export const getClientsOffersApi = async (
+  params: IGetOffersClientsParams,
+  signal?: AbortSignal,
+) => {
   const { data } = await $api.get<IGetOffersClientsResponse>("/admin/offers/client-view", {
-    params: params,
+    params,
+    signal,
   });
 
   return data.data;

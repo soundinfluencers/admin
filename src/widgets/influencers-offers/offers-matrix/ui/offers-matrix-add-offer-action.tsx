@@ -23,7 +23,7 @@ export const OffersMatrixAddOfferAction = ({
         type="button"
         aria-label="Add offer"
         onClick={onAddOffer}
-        disabled={disabled}
+        disabled={disabled || !onAddOffer}
       >
         <img src={add} alt="" width={18} height={18} />
       </button>

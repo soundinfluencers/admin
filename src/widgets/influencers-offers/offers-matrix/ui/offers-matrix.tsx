@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 
+import { Button } from "@/shared/ui";
 import { useMediaQuery } from "@/shared/hooks/use-media-query.ts";
 import type {
   IInfluencersOfferLinkRequest,
@@ -17,7 +18,8 @@ import type {
 import {
   getOfferAccountLinkKey,
   getOfferAccountRowKey,
-} from "@/pages/influencers-offers-page/model/influencers-offers-page.helpers.ts";
+} from "@/entities/influencers-offers/model/offers-matrix-cache.ts";
+import { getAccountLinkChanges } from "../model/get-account-link-changes";
 import { createInfluencersOffersLinksMap } from "@/widgets/influencers-offers/offers-matrix/model/create-influencers-offers-links-map.ts";
 import {
   ADD_OFFER_ACTION_WIDTH,
@@ -51,6 +53,7 @@ interface OffersMatrixProps {
   onToggleOfferActive?: (offerId: string, isActive: boolean) => void;
   onUpdateAccountOfferLinks?: (
     requests: IInfluencersOfferLinkRequest[],
+    username: string,
   ) => Promise<unknown> | void;
   isUpdatingAccountOfferLinks?: boolean;
   onUpdateOfferPrice?: (request: IUpdateInfluencersOfferPriceRequest) => void;
@@ -399,33 +402,14 @@ export const OffersMatrix: React.FC<OffersMatrixProps> = ({
       }
 
       const linkedActiveOfferIds = getLinkedActiveOfferIds(account);
-      const missingOfferIds = activeOfferIds.filter(
-        (offerId) => !linkedActiveOfferIds.includes(offerId),
-      );
-
-      const requests: IInfluencersOfferLinkRequest[] =
-        missingOfferIds.length > 0
-          ? missingOfferIds.map((offerId) => ({
-            offerId,
-            influencerId: account.influencerId,
-            accountId: account.accountId,
-            connected: true,
-          }))
-          : activeOfferIds.map((offerId) => ({
-            offerId,
-            influencerId: account.influencerId,
-            accountId: account.accountId,
-            connected: false,
-          }));
+      const requests = getAccountLinkChanges(account, activeOfferIds, linkedActiveOfferIds);
 
       if (!requests.length) return;
 
       setUpdatingAccountKey(getOfferAccountRowKey(account));
 
       try {
-        await onUpdateAccountOfferLinks(requests);
-      } catch {
-        // Mutation state/error handling stays in React Query; this only owns row UI cleanup.
+        await onUpdateAccountOfferLinks(requests, account.username);
       } finally {
         setUpdatingAccountKey(null);
       }
@@ -471,6 +455,9 @@ export const OffersMatrix: React.FC<OffersMatrixProps> = ({
       createdAt: "",
     }))
     : data.offerHeaders;
+
+  const canLoadMoreAccounts = !verticalCanScroll && data.accountsNextCursor && onLoadMoreAccounts;
+  const canLoadMoreOffers = !horizontalCanScroll && data.offersNextCursor && onLoadMoreOffers;
 
   return (
     <div className={s.outerScroll}>
@@ -553,6 +540,21 @@ export const OffersMatrix: React.FC<OffersMatrixProps> = ({
           onHorizontalThumbPointerMove={handleHorizontalThumbPointerMove}
         />
       </div>
+
+      {(canLoadMoreAccounts || canLoadMoreOffers) && (
+        <div className={s.loadMoreActions}>
+          {canLoadMoreAccounts && (
+            <Button type="button" variant="secondary" disabled={isFetching} onClick={canLoadMoreAccounts}>
+              Load more accounts
+            </Button>
+          )}
+          {canLoadMoreOffers && (
+            <Button type="button" variant="secondary" disabled={isFetching} onClick={canLoadMoreOffers}>
+              Load more offers
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

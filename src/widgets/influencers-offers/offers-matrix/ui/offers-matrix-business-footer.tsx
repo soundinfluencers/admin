@@ -6,6 +6,7 @@ import type {
   IOfferHeader,
   IUpdateInfluencersOfferPriceRequest,
 } from "@/entities/influencers-offers/model/influencers-offers.types.ts";
+import { parseOfferPrice } from "../model/parse-offer-price";
 import { useClickOutside } from "@/shared/hooks/use-click-outside.ts";
 import { formatCompactNumber } from "@/shared/libs/format/format-compact-number.ts";
 import { TableFieldEditor } from "@/shared/ui/table-field-editor";
@@ -33,7 +34,6 @@ interface OffersMatrixBusinessFooterProps {
 }
 
 const formatOfferPrice = (value: number) => `${value}€`;
-const sanitizeOfferPriceInput = (raw: string) => raw.replace(/\D/g, "");
 
 interface OfferPriceEditorProps {
   offer: IOfferHeader;
@@ -82,17 +82,10 @@ const OfferPriceEditor = ({
     (rawValue: string) => {
       if (!onUpdateOfferPrice || isPending) return;
 
-      const trimmedValue = rawValue.trim();
+      const parsedValue = parseOfferPrice(rawValue);
 
-      if (!trimmedValue) {
-        closeEditor();
-        return;
-      }
-
-      const parsedValue = Number(trimmedValue);
-
-      if (!Number.isFinite(parsedValue)) {
-        toast("Enter a valid number", {
+      if (parsedValue === null) {
+        toast("Enter a price between 0 and 9,007,199,254,740,991 EUR.", {
           type: "warning",
           position: "top-right",
           autoClose: 3000,
@@ -135,8 +128,7 @@ const OfferPriceEditor = ({
           isPending={isPending}
           onClose={closeEditor}
           inputId={`offer-price-${offer.offerId}`}
-          inputMode="numeric"
-          sanitizeValue={sanitizeOfferPriceInput}
+          inputMode="decimal"
         />
       ) : (
         <span

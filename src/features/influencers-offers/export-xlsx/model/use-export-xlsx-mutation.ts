@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { notifyApiError } from "@/app/api/errors/notify.ts";
 import { toast } from "react-toastify";
 import { exportInfluencersOffersXlsxApi } from "@/entities/influencers-offers/api/influencers-offers.api.ts";
 import type { TOfferSocialMedia } from "@/features/influencers-offers/offers-filter-by-platform";
@@ -25,6 +26,7 @@ export const useExportXlsxMutation = () => {
 
       return { blob, platform };
     },
+    onError: (error) => notifyApiError(error),
     onSuccess: ({ blob, platform }) => {
       downloadBlobFile(blob, `offers-${platform}.xlsx`);
 

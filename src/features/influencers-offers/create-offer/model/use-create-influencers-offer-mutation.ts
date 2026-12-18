@@ -1,24 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createInfluencersOfferApi } from "@/entities/influencers-offers/api/influencers-offers.api.ts";
-import {
-  influencerClientOffersQueryKeys,
-  influencersOffersQueryKeys,
-} from "@/entities/influencers-offers/model/influencers-offers.query-keys.ts";
+import { influencersOfferWriteKey } from "@/entities/influencers-offers/model/influencers-offers.query-keys.ts";
+import { syncOffersCategory } from "@/entities/influencers-offers/model/offers-matrix-cache.ts";
 
 export const useCreateInfluencersOfferMutation = () => {
-  const queryClient = useQueryClient();
+  const client = useQueryClient();
 
   return useMutation({
+    mutationKey: influencersOfferWriteKey,
     mutationFn: createInfluencersOfferApi,
-
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: influencersOffersQueryKeys.matrixRoot(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: influencerClientOffersQueryKeys.lists(),
-        }),
-      ]),
+    onSuccess: (_, { socialMedia, genre }) => syncOffersCategory(client, { socialMedia, genre }),
   });
 };
