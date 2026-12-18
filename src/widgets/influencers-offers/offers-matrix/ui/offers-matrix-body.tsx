@@ -8,7 +8,7 @@ import type {
 import {
   getOfferAccountLinkKey,
   getOfferAccountRowKey,
-} from "@/pages/influencers-offers-page/model/influencers-offers-page.helpers.ts";
+} from "@/entities/influencers-offers/model/offers-matrix-cache.ts";
 import {
   BRAND_COL_WIDTH,
   FOLLOWERS_COL_WIDTH,
@@ -140,9 +140,11 @@ export const OffersMatrixBody = ({
                   const isLinkedToSomeActiveOffers =
                     linkedActiveOfferIds.length > 0 &&
                     linkedActiveOfferIds.length < activeOfferCount;
+                  const isUnavailable = account.isEligible === false;
                   const isAccountActionDisabled =
                     showSkeleton ||
                     activeOfferCount === 0 ||
+                    (isUnavailable && linkedActiveOfferIds.length === 0) ||
                     !canUpdateAccountOfferLinks ||
                     Boolean(isUpdatingAccountOfferLinks);
                   const isCurrentAccountUpdating =
@@ -171,7 +173,9 @@ export const OffersMatrixBody = ({
                                   className={s.accountOfferAction}
                                   type="button"
                                   role="checkbox"
-                                  aria-label={`Update offers for ${account.username}`}
+                                  aria-label={isUnavailable
+                                    ? `Remove unavailable account ${account.username} from active offers`
+                                    : `Update offers for ${account.username}`}
                                   aria-checked={
                                     isLinkedToSomeActiveOffers
                                       ? "mixed"
@@ -190,8 +194,9 @@ export const OffersMatrixBody = ({
                                   disabled={isAccountActionDisabled}
                                 />
                               )}
-                              <div className={s.text} title={account.username}>
+                              <div className={s.text} title={isUnavailable ? `${account.username} (Unavailable)` : account.username}>
                                 {account.username}
+                                {isUnavailable && <span className={s.unavailableAccount}>Unavailable</span>}
                               </div>
                             </>
                           )}

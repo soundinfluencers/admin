@@ -1,8 +1,7 @@
-import { useMemo } from "react";
 import { useQueryState } from "nuqs";
 import { offersModeParser } from "@/pages/influencers-offers-page/model/influencers-offers.query-parsers.ts";
 import type {
-  IGetInfluencersOffersMatrixParams, IInfluencersOffersMatrix,
+  IInfluencersOffersMatrix,
 } from "@/entities/influencers-offers/model/influencers-offers.types.ts";
 import {
   offersSocialMediaSearchParamParser,
@@ -74,25 +73,11 @@ export const useInfluencersOffersPageState = () => {
     ? OFFER_CREATOR_MUSIC_GENRES_CONFIG.options
     : OFFER_MUSIC_GENRES_CONFIG.options;
 
-  const queryParams: Omit<
-    IGetInfluencersOffersMatrixParams,
-    "offersCursor" | "accountsCursor"
-  > = useMemo(
-    () => ({
-      socialMedia: platform,
-      genre,
-      offersTake: 10,
-      accountsTake: 10,
-    }),
-    [platform, genre],
-  );
-
   return {
     platform,
     genre,
     genreOptions,
     mode,
-    queryParams,
 
     handlePlatformChange,
     handleGenreChange,

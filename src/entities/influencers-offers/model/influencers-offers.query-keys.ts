@@ -1,22 +1,18 @@
-import type {
-  IGetInfluencersOffersMatrixParams, IGetOffersClientsParams,
-} from "@/entities/influencers-offers/model/influencers-offers.types.ts";
+import type { IGetOffersClientsParams } from "./influencers-offers.types";
 
 export const influencersOffersQueryKeys = {
-  all: ["influencer-offers"] as const,
+  matrix: ({ socialMedia, genre }: IGetOffersClientsParams) =>
+    ["influencer-offers", "matrix", socialMedia, genre] as const,
 
-  matrixRoot: () =>
-    [...influencersOffersQueryKeys.all, "matrix"] as const,
-
-  matrix: (params: IGetInfluencersOffersMatrixParams) =>
-    [...influencersOffersQueryKeys.matrixRoot(), params] as const,
+  pages: (filter: IGetOffersClientsParams) =>
+    [...influencersOffersQueryKeys.matrix(filter), "page"] as const,
 };
 
 export const influencerClientOffersQueryKeys = {
-  all: ["influencer-clients-offers"],
-
-  lists: () => [...influencerClientOffersQueryKeys.all, 'list'] as const,
-
-  list: (param: IGetOffersClientsParams) =>
-    [...influencerClientOffersQueryKeys.lists(), param] as const,
+  list: ({ socialMedia, genre }: IGetOffersClientsParams) =>
+    ["influencer-clients-offers", "list", socialMedia, genre] as const,
 };
+
+export const influencersOfferWriteKey = ["influencer-offers", "write"] as const;
+export const offersQueryStaleTime = 60_000;
+export const offersQueryGcTime = 10 * 60_000;

@@ -1,3 +1,4 @@
+import { isCancel } from "axios";
 import type { AxiosError, AxiosRequestHeaders } from "axios";
 import { $api } from "./http";
 import { notifyApiError } from "./errors/notify";
@@ -36,6 +37,9 @@ export function setupInterceptors(
     (res) => res,
     async (error: AxiosError) => {
       const config = error.config as RetriableRequestConfig | undefined;
+
+      if (isCancel(error)) return Promise.reject(error);
+
       const shouldNotify = options.notify === true && config?.silentError !== true;
 
       // network

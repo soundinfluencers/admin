@@ -1,4 +1,4 @@
-import { getOfferAccountLinkKey } from "@/pages/influencers-offers-page/model/influencers-offers-page.helpers.ts";
+import { getOfferAccountLinkKey } from "@/entities/influencers-offers/model/offers-matrix-cache.ts";
 import type { IOfferLink } from "@/entities/influencers-offers/model/influencers-offers.types.ts";
 
 export const createInfluencersOffersLinksMap = (links: IOfferLink[]) => {

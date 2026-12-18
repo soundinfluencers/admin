@@ -548,3 +548,14 @@
     transform: translateX(100%);
   }
 }
+
+.unavailableAccount {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.loadMoreActions {
+  display: flex;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}

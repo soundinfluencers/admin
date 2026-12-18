@@ -3,6 +3,8 @@ import type { TOfferSocialMedia } from "@/features/influencers-offers/offers-fil
 
 export interface IOfferHeader {
   offerId: string;
+  originalOfferId?: string;
+  selectionKey?: string;
   title: string;
   isPublished: boolean;
   offerPrice: number;
@@ -19,6 +21,7 @@ export interface IOfferAccountRow {
   price: number;
   pricePerFollower: number;
   logoUrl: string | null;
+  isEligible?: boolean;
 }
 
 export interface IOfferLink {

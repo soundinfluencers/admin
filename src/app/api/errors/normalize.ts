@@ -18,7 +18,7 @@ export type NormalizedApiError = {
   url?: string;
 };
 
-type ApiErrorResponse = { error?: string; message?: string };
+type ApiErrorResponse = { error?: string; message?: string | string[] };
 
 function fallbackByStatus(status?: number): string {
   switch (status) {
@@ -67,7 +67,8 @@ export function normalizeApiError(err: unknown): NormalizedApiError {
   }
 
   const data = ax.response?.data as ApiErrorResponse | undefined;
-  const message = data?.message || data?.error || fallbackByStatus(status);
+  const details = Array.isArray(data?.message) ? data.message.join(" ") : data?.message;
+  const message = details || data?.error || fallbackByStatus(status);
 
   return {
     kind: kindByStatus(status),
